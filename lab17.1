@@ -1,0 +1,196 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+// กำหนดขนาดสูงสุดของอาร์เรย์หนังสือ
+#define MAX_BOOKS 100
+// กำหนดขนาดสูงสุดของสตริง
+#define MAX_TITLE_LENGTH 100
+#define MAX_AUTHOR_LENGTH 100
+
+// 1. กำหนดโครงสร้าง (Structure) สำหรับเก็บข้อมูลหนังสือ
+typedef struct {
+    int bookID;          // รหัสหนังสือ (int)
+    char title[MAX_TITLE_LENGTH]; // ชื่อหนังสือ (string)
+    char author[MAX_AUTHOR_LENGTH]; // ผู้แต่ง (string)
+    int year;            // ปีที่พิมพ์ (int)
+} Book;
+
+// Prototypes ของฟังก์ชันต่างๆ
+void displayMenu();
+void addBook(Book books[], int *count);
+void searchBook(Book books[], int count, char title[]);
+void displayBooks(Book books[], int count);
+void clearInputBuffer();
+
+// --- Main Function ---
+int main() {
+    // ประกาศอาร์เรย์ของโครงสร้าง Book เพื่อเก็บข้อมูลหนังสือ
+    Book library[MAX_BOOKS];
+    // ตัวแปรสำหรับนับจำนวนหนังสือที่มีอยู่ในห้องสมุด
+    int bookCount = 0;
+    int choice;
+    char searchTitle[MAX_TITLE_LENGTH];
+
+    do {
+        // 2. แสดงเมนูให้ผู้ใช้เลือก
+        displayMenu();
+        printf("ป้อนตัวเลือกของคุณ (1-4): ");
+        if (scanf("%d", &choice) != 1) {
+            // ตรวจสอบความผิดพลาดในการรับ input
+            printf("\n⚠️ การป้อนข้อมูลไม่ถูกต้อง กรุณาป้อนตัวเลขเท่านั้น.\n");
+            clearInputBuffer();
+            choice = 0; // ตั้งค่าให้วนซ้ำ
+            continue;
+        }
+        clearInputBuffer(); // ล้างบัฟเฟอร์หลังจาก scanf ตัวเลข
+
+        printf("\n");
+
+        switch (choice) {
+            case 1:
+                // เพิ่มหนังสือใหม่
+                addBook(library, &bookCount);
+                break;
+            case 2:
+                // ค้นหาหนังสือตามชื่อ
+                printf("ป้อนชื่อหนังสือที่ต้องการค้นหา: ");
+                // ใช้ fgets เพื่อรับชื่อหนังสือที่มีช่องว่าง
+                if (fgets(searchTitle, MAX_TITLE_LENGTH, stdin) != NULL) {
+                    // ลบ newline character ที่อาจติดมากับ fgets
+                    searchTitle[strcspn(searchTitle, "\n")] = 0; 
+                }
+                searchBook(library, bookCount, searchTitle);
+                break;
+            case 3:
+                // แสดงรายการหนังสือทั้งหมด
+                displayBooks(library, bookCount);
+                break;
+            case 4:
+                // ออกจากโปรแกรม
+                printf("👋 ออกจากโปรแกรมจัดการห้องสมุดแล้ว. ขอบคุณครับ/ค่ะ!\n");
+                break;
+            default:
+                printf("❌ ตัวเลือกไม่ถูกต้อง. กรุณาเลือกใหม่ (1-4).\n");
+                break;
+        }
+        printf("\n");
+    } while (choice != 4);
+
+    return 0;
+}
+
+// --- Function Implementations ---
+
+/**
+ * @brief แสดงเมนูการใช้งานของโปรแกรม
+ */
+void displayMenu() {
+    printf("--- 📚 ระบบจัดการข้อมูลหนังสือห้องสมุด 📚 ---\n");
+    printf("1. เพิ่มหนังสือใหม่\n");
+    printf("2. ค้นหาหนังสือตามชื่อ\n");
+    printf("3. แสดงรายการหนังสือทั้งหมด\n");
+    printf("4. ออกจากโปรแกรม\n");
+    printf("----------------------------------------------------\n");
+}
+
+/**
+ * @brief ล้าง Input Buffer
+ * เนื่องจากมีการใช้ scanf() ผสมกับ fgets() เพื่อป้องกันปัญหาการอ่าน newline character
+ */
+void clearInputBuffer() {
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF) {
+        // วนลูปเพื่อล้างอักขระที่เหลือในบัฟเฟอร์
+    }
+}
+
+/**
+ * @brief ฟังก์ชันสำหรับเพิ่มข้อมูลหนังสือใหม่เข้าสู่ห้องสมุด
+ * @param books อาร์เรย์ของโครงสร้าง Book
+ * @param count ตัวชี้ไปยังจำนวนหนังสือปัจจุบันในอาร์เรย์
+ */
+void addBook(Book books[], int *count) {
+    if (*count >= MAX_BOOKS) {
+        printf("⚠️ ห้องสมุดเต็มแล้ว ไม่สามารถเพิ่มหนังสือได้อีก.\n");
+        return;
+    }
+
+    // กำหนด ID ให้กับหนังสือใหม่
+    books[*count].bookID = (*count) + 1;
+    printf("--- เพิ่มหนังสือเล่มใหม่ (ID: %d) ---\n", books[*count].bookID);
+
+    // รับ Title
+    printf("ป้อนชื่อหนังสือ: ");
+    if (fgets(books[*count].title, MAX_TITLE_LENGTH, stdin) == NULL) return;
+    books[*count].title[strcspn(books[*count].title, "\n")] = 0; // ลบ newline
+
+    // รับ Author
+    printf("ป้อนชื่อผู้แต่ง: ");
+    if (fgets(books[*count].author, MAX_AUTHOR_LENGTH, stdin) == NULL) return;
+    books[*count].author[strcspn(books[*count].author, "\n")] = 0; // ลบ newline
+
+    // รับ Year
+    printf("ป้อนปีที่พิมพ์: ");
+    while (scanf("%d", &books[*count].year) != 1) {
+        printf("⚠️ ป้อนข้อมูลไม่ถูกต้อง. กรุณาป้อนปีที่พิมพ์ (ตัวเลข): ");
+        clearInputBuffer();
+    }
+    clearInputBuffer(); // ล้างบัฟเฟอร์หลังจาก scanf ตัวเลข
+
+    // เพิ่มจำนวนหนังสือ
+    (*count)++;
+    printf("\n✅ เพิ่มหนังสือ \"%s\" เข้าสู่ห้องสมุดเรียบร้อยแล้ว.\n", books[(*count)-1].title);
+}
+
+/**
+ * @brief ฟังก์ชันสำหรับค้นหาหนังสือตามชื่อและแสดงข้อมูล
+ * @param books อาร์เรย์ของโครงสร้าง Book
+ * @param count จำนวนหนังสือทั้งหมด
+ * @param title ชื่อหนังสือที่ต้องการค้นหา
+ */
+void searchBook(Book books[], int count, char title[]) {
+    printf("--- ผลการค้นหาสำหรับ \"%s\" ---\n", title);
+    int found = 0;
+
+    for (int i = 0; i < count; i++) {
+        // ใช้ strstr เพื่อค้นหาชื่อหนังสือแบบไม่ตรงกันทั้งหมด (substring)
+        // หรือจะใช้ strcmp/stricmp เพื่อค้นหาแบบตรงกันทั้งหมดก็ได้
+        if (strstr(books[i].title, title) != NULL) {
+            // 3. หากพบคู่กัน ให้แสดงข้อมูลหนังสือ
+            printf("----------------------------------------------------\n");
+            printf("📚 รหัส: %d\n", books[i].bookID);
+            printf("📚 ชื่อหนังสือ: %s\n", books[i].title);
+            printf("✍️ ผู้แต่ง: %s\n", books[i].author);
+            printf("📅 ปีที่พิมพ์: %d\n", books[i].year);
+            found = 1;
+        }
+    }
+    printf("----------------------------------------------------\n");
+
+    if (!found) {
+        // หากค้นหาไม่พบ
+        printf("💔 Book not found.\n");
+    }
+}
+
+/**
+ * @brief ฟังก์ชันสำหรับแสดงรายการหนังสือทั้งหมดที่มีในห้องสมุด
+ * @param books อาร์เรย์ของโครงสร้าง Book
+ * @param count จำนวนหนังสือทั้งหมด
+ */
+void displayBooks(Book books[], int count) {
+    if (count == 0) {
+        printf("⚠️ ห้องสมุดว่างเปล่า ไม่มีหนังสือในระบบ.\n");
+        return;
+    }
+
+    printf("--- 📋 รายการหนังสือทั้งหมดในห้องสมุด (%d เล่ม) 📋 ---\n", count);
+    for (int i = 0; i < count; i++) {
+        printf("----------------------------------------------------\n");
+        printf("📚 [ID: %d] %s\n", books[i].bookID, books[i].title);
+        printf("  ✍️ ผู้แต่ง: %s\n", books[i].author);
+        printf("  📅 ปีที่พิมพ์: %d\n", books[i].year);
+    }
+    printf("----------------------------------------------------\n");
+}
