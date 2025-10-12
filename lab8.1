@@ -1,0 +1,91 @@
+#include <stdio.h>
+
+// ฟังก์ชันหลักของโปรแกรม
+int main() {
+    // 1. ประกาศตัวแปร
+    int position_code;      // รหัสตำแหน่ง: 1=Junior, 2=Mid-Level, 3=Senior
+    int years_experience;   // จำนวนปีทำงาน (อายุงาน)
+    int projects_completed; // จำนวนโปรเจกต์ที่ทำสำเร็จในปีนี้
+    
+    // ใช้ float สำหรับตัวเลขที่มีทศนิยม (เงินเดือน, โบนัส, เงินสุทธิ)
+    float base_salary = 0.0;     // เงินเดือนพื้นฐาน
+    float service_bonus = 0.0;   // โบนัสตามอายุงาน (เปอร์เซ็นต์ของ base_salary)
+    float special_bonus = 0.0;   // โบนัสพิเศษจากโครงการ (เปอร์เซ็นต์ของ base_salary)
+    float net_salary = 0.0;      // เงินเดือนสุทธิ
+
+    // 2. รับข้อมูลจากผู้ใช้
+    printf("--- ระบบคำนวณเงินเดือนและโบนัสโปรแกรมเมอร์ ---\n");
+    
+    // รับรหัสตำแหน่ง
+    printf("กรุณาป้อนรหัสตำแหน่ง (1:Junior, 2:Mid-Level, 3:Senior): ");
+    scanf("%d", &position_code);
+
+    // รับอายุงาน
+    printf("กรุณาป้อนจำนวนปีทำงาน (อายุงาน): ");
+    scanf("%d", &years_experience);
+    
+    // รับจำนวนโปรเจกต์
+    printf("กรุณาป้อนจำนวนโปรเจกต์ที่ทำสำเร็จในปีนี้: ");
+    scanf("%d", &projects_completed);
+    
+    // 3. กำหนดเงินเดือนพื้นฐานตามตำแหน่ง (ใช้ switch-case)
+    switch (position_code) {
+        case 1:
+            base_salary = 20000.0; // Junior Programmer
+            break;
+        case 2:
+            base_salary = 35000.0; // Mid-Level Programmer
+            break;
+        case 3:
+            base_salary = 50000.0; // Senior Programmer
+            break;
+        default:
+            printf("\n*** รหัสตำแหน่งไม่ถูกต้อง โปรแกรมจะใช้เงินเดือนพื้นฐาน 0 บาท ***\n");
+            base_salary = 0.0;
+            break;
+    }
+    
+    // 4. คำนวณโบนัสตามอายุงาน (ใช้ if-else if-else)
+    if (years_experience < 1) {
+        // อายุน้อยกว่า 1 ปี: ไม่ได้รับโบนัส
+        service_bonus = 0.0; 
+    } else if (years_experience >= 1 && years_experience <= 3) {
+        // อายุงาน 1-3 ปี: โบนัส 10%
+        service_bonus = base_salary * 0.10;
+    } else if (years_experience >= 4 && years_experience <= 5) {
+        // อายุงาน 4-5 ปี: โบนัส 15%
+        service_bonus = base_salary * 0.15;
+    } else { // years_experience > 5
+        // อายุงานมากกว่า 5 ปี: โบนัส 20%
+        service_bonus = base_salary * 0.20;
+    }
+    
+    // 5. คำนวณโบนัสพิเศษจากโครงการ
+    // หากทำโปรเจกต์สำเร็จมากกว่า 5 โปรเจกต์: โบนัสพิเศษ 5%
+    if (projects_completed > 5) {
+        special_bonus = base_salary * 0.05;
+    } else {
+        special_bonus = 0.0;
+    }
+    
+    // 6. คำนวณเงินเดือนสุทธิ
+    net_salary = base_salary + service_bonus + special_bonus;
+
+    // 7. แสดงผลลัพธ์
+    printf("\n--- ผลการคำนวณ ---\n");
+    printf("เงินเดือนพื้นฐาน: %.2f บาท\n", base_salary);
+    printf("โบนัสตามอายุงาน (%.2f%%): %.2f บาท\n", (service_bonus/base_salary)*100.0, service_bonus);
+    
+    // แสดงโบนัสพิเศษเฉพาะเมื่อมีค่ามากกว่า 0
+    if (special_bonus > 0.0) {
+        printf("โบนัสพิเศษจากโครงการ (5%%): %.2f บาท\n", special_bonus);
+    } else {
+        printf("โบนัสพิเศษจากโครงการ: ไม่มี\n");
+    }
+    
+    printf("----------------------------------------\n");
+    printf("** เงินเดือนสุทธิ **: %.2f บาท\n", net_salary);
+    printf("----------------------------------------\n");
+
+    return 0;
+}
