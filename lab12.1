@@ -1,0 +1,98 @@
+#include <stdio.h>
+
+// โครงสร้างข้อมูล (Struct Definition)
+struct Student {
+    char Name[20];
+    char ID[5];
+    float ScoreSub1;
+    float ScoreSub2;
+    float ScoreSub3;
+    float ScoreSub4;
+    float ScoreSub5;
+};
+
+// ใช้ typedef เพื่อให้เรียกใช้งาน struct ได้ง่ายขึ้น (S แทน struct Student)
+typedef struct Student S;
+
+// จำนวนนักเรียนที่ต้องการ
+#define NUM_STUDENTS 3
+
+// ----------------------------------------------------
+
+// ฟังก์ชันสำหรับรับข้อมูลนักเรียน (Input Function)
+void inputStudentData(S *s, int index) {
+    printf("\n--- กรอกข้อมูลนักเรียนคนที่ %d ---\n", index + 1);
+
+    // รับชื่อนักเรียน - ใช้ scanf(" %s") เพื่อข้าม newline (\n) ที่อาจเหลืออยู่
+    printf("ชื่อนักเรียน (ไม่เกิน 19 ตัวอักษร): ");
+    // ' ' นำหน้า %s ช่วยให้ scanf ข้าม white-space ที่ค้างอยู่
+    scanf(" %19s", s->Name); 
+
+    // รับรหัสนักศึกษา
+    printf("รหัสนักศึกษา (ไม่เกิน 4 ตัวอักษร): ");
+    scanf(" %4s", s->ID);
+
+    // รับคะแนนวิชาต่างๆ
+    printf("คะแนนในวิชาที่ 1: ");
+    scanf("%f", &s->ScoreSub1);
+
+    printf("คะแนนในวิชาที่ 2: ");
+    scanf("%f", &s->ScoreSub2);
+    
+    printf("คะแนนในวิชาที่ 3: ");
+    scanf("%f", &s->ScoreSub3);
+
+    printf("คะแนนในวิชาที่ 4: ");
+    scanf("%f", &s->ScoreSub4);
+
+    printf("คะแนนในวิชาที่ 5: ");
+    scanf("%f", &s->ScoreSub5);
+}
+
+// ----------------------------------------------------
+
+// ฟังก์ชันสำหรับแสดงผลข้อมูลนักเรียน (Display Function)
+void displayStudentData(S s, int index) {
+    // คำนวณคะแนนรวมและคะแนนเฉลี่ย
+    float totalScore = s.ScoreSub1 + s.ScoreSub2 + s.ScoreSub3 + s.ScoreSub4 + s.ScoreSub5;
+    float averageScore = totalScore / 5.0;
+
+    printf("\n--- แสดงผลข้อมูลนักเรียนคนที่ %d ---\n", index + 1);
+    printf("ชื่อ: %s\n", s.Name);
+    printf("รหัสนักศึกษา: %s\n", s.ID);
+    printf("คะแนน:\n");
+    printf("  วิชาที่ 1: %.2f\n", s.ScoreSub1);
+    printf("  วิชาที่ 2: %.2f\n", s.ScoreSub2);
+    printf("  วิชาที่ 3: %.2f\n", s.ScoreSub3);
+    printf("  วิชาที่ 4: %.2f\n", s.ScoreSub4);
+    printf("  วิชาที่ 5: %.2f\n", s.ScoreSub5);
+    printf("คะแนนรวม: %.2f\n", totalScore);
+    printf("**คะแนนเฉลี่ย: %.2f**\n", averageScore);
+}
+
+// ----------------------------------------------------
+
+// ฟังก์ชันหลัก (Main Function)
+int main() {
+    // ประกาศอาเรย์ของโครงสร้าง (Array of Structs) สำหรับนักเรียน 3 คน
+    S students[NUM_STUDENTS];
+
+    // 1. วนลูปเพื่อรับข้อมูลนักเรียนแต่ละคน
+    for (int i = 0; i < NUM_STUDENTS; i++) {
+        // ส่ง address ของ struct เข้าไปในฟังก์ชัน เพื่อให้สามารถแก้ไขข้อมูลได้
+        inputStudentData(&students[i], i); 
+    }
+
+    // 2. แสดงหัวข้อผลลัพธ์
+    printf("\n======================================");
+    printf("\n** สรุปผลข้อมูลนักเรียนทั้งหมด %d คน **", NUM_STUDENTS);
+    printf("\n======================================");
+
+    // 3. วนลูปเพื่อแสดงข้อมูลนักเรียนแต่ละคน
+    for (int i = 0; i < NUM_STUDENTS; i++) {
+        displayStudentData(students[i], i);
+    }
+    
+    printf("\n");
+    return 0;
+}
