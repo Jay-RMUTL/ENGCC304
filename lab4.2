@@ -1,0 +1,37 @@
+#include <stdio.h>
+
+int main() {
+    // กำหนดตัวแปรสำหรับเก็บข้อมูล
+    char employeeID[11]; // รหัสพนักงาน สูงสุด 10 ตัวอักษร + 1 สำหรับ null terminator
+    int workingHrs;      // จำนวนชั่วโมงที่ทำงาน
+    double hourlyRate;   // อัตราเงินเดือนต่อชั่วโมง (ใช้ double เพื่อให้รองรับทศนิยม)
+    double totalSalary;  // เงินเดือนทั้งหมด
+
+    // --- ส่วนรับข้อมูลเข้า (Input) ---
+
+    // 1. รับรหัสพนักงาน
+    printf("Input the Employees ID(Max. 10 chars): ");
+    scanf("%10s", employeeID); // ใช้ %10s เพื่อจำกัดการรับสูงสุด 10 ตัวอักษร
+
+    // 2. รับจำนวนชั่วโมงที่ทำงาน
+    printf("Input the working hrs: ");
+    scanf("%d", &workingHrs);
+
+    // 3. รับอัตราเงินเดือนต่อชั่วโมง
+    printf("Salary amount/hr: ");
+    scanf("%lf", &hourlyRate); // ใช้ %lf สำหรับ double
+
+    // --- ส่วนประมวลผล (Calculation) ---
+
+    // คำนวณเงินเดือนทั้งหมด: เงินเดือน = ชั่วโมงทำงาน * อัตราเงินเดือนต่อชั่วโมง
+    totalSalary = (double)workingHrs * hourlyRate; 
+
+    // --- ส่วนแสดงผลลัพธ์ (Output) ---
+    
+    printf("\nExpected Output:\n");
+    printf("Employees ID = %s\n", employeeID);
+    // แสดงผลเงินเดือนเป็นทศนิยม 2 ตำแหน่ง และมีเครื่องหมาย U$ นำหน้า
+    printf("Salary = U$ %.2lf\n", totalSalary);
+
+    return 0;
+}
