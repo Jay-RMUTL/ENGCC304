@@ -1,0 +1,77 @@
+#include <stdio.h>
+#include <math.h>
+#include <stdbool.h>
+
+// 1. ฟังก์ชันสำหรับตรวจสอบว่าเป็นจำนวนเฉพาะหรือไม่
+// คืนค่า true ถ้าเป็นจำนวนเฉพาะ, false ถ้าไม่เป็น
+bool isPrime(int n) {
+    if (n <= 1) {
+        return false; // 0 และ 1 ไม่ใช่จำนวนเฉพาะ
+    }
+    if (n == 2) {
+        return true; // 2 เป็นจำนวนเฉพาะ
+    }
+    if (n % 2 == 0) {
+        return false; // จำนวนคู่ทั้งหมดที่ไม่ใช่ 2 ไม่ใช่จำนวนเฉพาะ
+    }
+    // ตรวจสอบตัวหารจาก 3 ถึง sqrt(n) โดยเพิ่มทีละ 2
+    for (int i = 3; i * i <= n; i = i + 2) {
+        if (n % i == 0) {
+            return false;
+        }
+    }
+    return true;
+}
+
+int main() {
+    int N;
+    int arr[100]; // กำหนดขนาดอาร์เรย์สูงสุด 100 ตามหลักการทั่วไป (คุณอาจปรับขนาดได้)
+
+    // A. ส่วนการรับค่า N
+    printf("Enter N: ");
+    if (scanf("%d", &N) != 1 || N <= 0 || N > 100) {
+        printf("Invalid N value.\n");
+        return 1;
+    }
+
+    // B. ส่วนการรับค่าตัวเลข N ตัวเข้าอาร์เรย์
+    for (int i = 0; i < N; i++) {
+        printf("Enter value[%d]:\n", i);
+        printf(""); // เพื่อให้การแสดงผลเป็นไปตามตัวอย่าง
+        if (scanf("%d", &arr[i]) != 1) {
+            printf("Invalid input for array value.\n");
+            return 1;
+        }
+    }
+
+    // C. ส่วนการประมวลผล: แทนที่ตัวเลขที่ไม่ใช่จำนวนเฉพาะ
+    // เนื่องจากโจทย์ต้องการแทนที่ด้วยเครื่องหมาย '#', เราจะใช้ -1 เพื่อทำเครื่องหมาย
+    // และจะจัดการการแสดงผลเป็น '#' ในขั้นตอน D
+    for (int i = 0; i < N; i++) {
+        if (!isPrime(arr[i])) {
+            arr[i] = -1; // ใช้ -1 เป็นตัวแทนของ '#'
+        }
+    }
+
+    // D. ส่วนการแสดงผลลัพธ์
+    printf("\nOutput\n");
+    // แสดง Index
+    printf("Index:");
+    for (int i = 0; i < N; i++) {
+        printf(" %d", i);
+    }
+    printf("\n");
+
+    // แสดง Array
+    printf("Array:");
+    for (int i = 0; i < N; i++) {
+        if (arr[i] == -1) {
+            printf(" #"); // ถ้าเป็น -1 ให้แสดง '#'
+        } else {
+            printf(" %d", arr[i]); // ถ้าเป็นจำนวนเฉพาะ ให้แสดงตัวเลขเดิม
+        }
+    }
+    printf("\n");
+
+    return 0;
+}
