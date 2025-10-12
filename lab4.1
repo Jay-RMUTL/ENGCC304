@@ -1,0 +1,44 @@
+#include <stdio.h>
+
+// Define constants for conversion factors
+// Seconds in a minute
+#define SECONDS_PER_MINUTE 60
+// Minutes in an hour
+#define MINUTES_PER_HOUR 60
+// Hours in a day
+#define HOURS_PER_DAY 24
+
+int main() {
+    // Declare a variable to hold the input (number of days)
+    int days;
+    
+    // Declare a long long to hold the result, as the number of seconds 
+    // can quickly exceed the limit of a standard 'int' (e.g., 27 days is over 2 million)
+    long long totalSeconds;
+
+    // Prompt the user for input
+    printf("Input Days : ");
+    
+    // Read the integer input from the user
+    // Using '%d' for the input 'days' (int)
+    if (scanf("%d", &days) != 1) {
+        // Basic error handling for invalid input
+        printf("Invalid input. Please enter a valid number of days.\n");
+        return 1; 
+    }
+
+    // --- Conversion Logic ---
+    // Total seconds = days * hours/day * minutes/hour * seconds/minute
+    // Calculation: days * 24 * 60 * 60
+    totalSeconds = (long long)days * HOURS_PER_DAY * MINUTES_PER_HOUR * SECONDS_PER_MINUTE;
+    
+    // An alternative, simpler calculation:
+    // totalSeconds = (long long)days * 86400; 
+
+    // --- Output the Result ---
+    // Print the result in the desired format: "[X] days = [Y] seconds"
+    // Using '%lld' for 'totalSeconds' (long long)
+    printf("%d days = %lld seconds\n", days, totalSeconds);
+
+    return 0;
+}
