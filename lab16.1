@@ -1,0 +1,59 @@
+#include <stdio.h>
+
+int main() {
+    // 1. กำหนดอาร์เรย์ข้อมูลเริ่มต้น
+    int arr[] = {15, 7, 25, 3, 73, 32, 45};
+    int n = sizeof(arr) / sizeof(arr[0]); // คำนวณขนาดของอาร์เรย์
+    int i, j, temp;
+    int target = 32;
+    int position = -1; // ตัวแปรสำหรับเก็บตำแหน่งของหมายเลข 32
+
+    // แสดงผล "Old Series" (อาร์เรย์ก่อนการจัดเรียง)
+    printf("Old Series : ");
+    for (i = 0; i < n; i++) {
+        printf("%d", arr[i]);
+        if (i < n - 1) {
+            printf(", ");
+        }
+    }
+    printf("\n");
+
+    // 2. จัดเรียงข้อมูลจากน้อยไปมาก (Ascending Order) โดยใช้ Bubble Sort
+    // เนื่องจากห้ามใช้ฟังก์ชันย่อย จึงใช้ Bubble Sort (หรือ Selection/Insertion Sort)
+    for (i = 0; i < n - 1; i++) {
+        for (j = 0; j < n - i - 1; j++) {
+            // เปรียบเทียบและสลับตำแหน่งหากตัวหน้ามีค่ามากกว่าตัวหลัง
+            if (arr[j] > arr[j + 1]) {
+                temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
+            }
+        }
+    }
+
+    // 3. แสดงผล "New Series" (อาร์เรย์หลังการจัดเรียง) และค้นหาตำแหน่งของหมายเลข 32
+    printf("New Series : ");
+    for (i = 0; i < n; i++) {
+        printf("%d", arr[i]);
+        if (i < n - 1) {
+            printf(", ");
+        }
+        
+        // ตรวจสอบหาตำแหน่งของหมายเลข 32
+        if (arr[i] == target) {
+            position = i; // เก็บ index ที่พบ (index เริ่มจาก 0)
+        }
+    }
+    printf("\n");
+
+    // 4. แสดงผล "Pos of 32"
+    // เนื่องจากโจทย์ต้องการตำแหน่งที่ 1, 2, 3... (ไม่ใช่ index 0, 1, 2...)
+    // เราจึงต้องบวก 1 เข้าไปใน index ที่พบ (position + 1)
+    if (position != -1) {
+        printf("Pos of %d : %d\n", target, position + 1);
+    } else {
+        printf("Pos of %d : Not Found\n", target);
+    }
+
+    return 0;
+}
