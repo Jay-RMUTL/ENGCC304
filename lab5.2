@@ -1,0 +1,43 @@
+#include <stdio.h>
+
+int main() {
+    int score; // ตัวแปรสำหรับเก็บคะแนน
+
+    // ส่วนรับข้อมูลจากผู้ใช้
+    printf("--- โปรแกรมคำนวณเกรดวิชา Programming ---\n");
+    printf("กรุณากรอกคะแนนดิบ (0-100): ");
+    scanf("%d", &score);
+
+    // ตรวจสอบความถูกต้องของคะแนน
+    if (score < 0 || score > 100) {
+        printf("\n🛑 คะแนนไม่ถูกต้อง! กรุณากรอกคะแนนระหว่าง 0 ถึง 100 เท่านั้น\n");
+    } 
+    // ใช้โครงสร้าง if-else if-else เพื่อตรวจสอบเงื่อนไขจากคะแนนสูงสุดลงมา
+    else if (score >= 80) {
+        printf("\n🎉 ได้เกรด: A\n");
+    } 
+    else if (score >= 75) {
+        printf("\n👍 ได้เกรด: B+\n");
+    } 
+    else if (score >= 70) {
+        printf("\n✅ ได้เกรด: B\n");
+    } 
+    else if (score >= 65) {
+        printf("\n👌 ได้เกรด: C+\n");
+    } 
+    else if (score >= 60) {
+        printf("\n🙂 ได้เกรด: C\n");
+    } 
+    else if (score >= 55) {
+        printf("\n🤔 ได้เกรด: D+\n");
+    } 
+    else if (score >= 50) {
+        printf("\n😔 ได้เกรด: D\n");
+    } 
+    // เงื่อนไขสุดท้าย: คะแนนน้อยกว่า 50
+    else {
+        printf("\n😭 ได้เกรด: F\n");
+    }
+
+    return 0;
+}
