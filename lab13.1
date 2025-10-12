@@ -1,0 +1,47 @@
+#include <stdio.h>
+
+/**
+ * @brief สลับค่าของตัวแปรสองตัวโดยใช้ Pointer.
+ *
+ * ฟังก์ชันนี้รับที่อยู่ของตัวแปรสองตัว (Pointers) และใช้ Dereference Operator (*)
+ * ในการเข้าถึงและสลับค่าที่ตัวแปรเหล่านั้นชี้อยู่
+ *
+ * @param a Pointer ไปยังตัวแปรตัวแรก (เช่น &num1)
+ * @param b Pointer ไปยังตัวแปรตัวที่สอง (เช่น &num2)
+ */
+void swapNumbers(int *a, int *b) {
+    // ภายในฟังก์ชัน swapNumbers ให้ทำการสลับค่า
+    // ประกาศตัวแปรชั่วคราวเพื่อเก็บค่าของ *a ก่อน
+    int temp = *a;
+
+    // กำหนดค่าที่ *b ชี้อยู่ให้กับค่าที่ *a ชี้อยู่
+    *a = *b;
+
+    // กำหนดค่าที่เก็บไว้ใน temp (ซึ่งเป็นค่าเดิมของ *a) ให้กับค่าที่ *b ชี้อยู่
+    *b = temp;
+}
+
+int main() {
+    int num1, num2;
+    // 1. ประกาศตัวแปร num1 และ num2 โดยกำหนดให้มีค่าเริ่มต้น 2 ตัวแตกต่างกัน (จะรับ input แทน)
+
+    printf("Enter num1: ");
+    if (scanf("%d", &num1) != 1) return 1; // ตรวจสอบ input
+    printf("Enter num2: ");
+    if (scanf("%d", &num2) != 1) return 1; // ตรวจสอบ input
+
+    // 2. ประกาศตัวแปร ptr1 และ ptr2 เป็น Pointer เพื่อเก็บที่อยู่ของ num1 และ num2 ตามลำดับ
+    int *ptr1 = &num1;
+    int *ptr2 = &num2;
+
+    printf("\nBefore swap (num1 & num2) : %d, %d\n", num1, num2);
+
+    // 5. ในฟังก์ชันหลัก เรียกใช้งานฟังก์ชัน swapNumbers โดยการส่ง ptr1 และ ptr2 เข้าไป
+    // (ซึ่งคือการส่ง address/pointer ไปยังฟังก์ชัน)
+    swapNumbers(ptr1, ptr2);
+
+    // 6. ในฟังก์ชันหลัก ให้แสดงค่าภายตัวแปร num1 และ num2 ก่อนและหลังเรียกใช้งาน swapNumbers
+    printf("After swap (num1 & num2) : %d, %d\n", num1, num2);
+
+    return 0;
+}
