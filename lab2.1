@@ -1,0 +1,78 @@
+#include <stdio.h>
+
+// ----------------------------------------------
+// Function Prototypes (ประกาศฟังก์ชัน)
+// ----------------------------------------------
+void prepare_ingredients();
+void special_prep();
+void cooking_process();
+
+// ----------------------------------------------
+// Main Function
+// ----------------------------------------------
+int main() {
+    printf("--- Start Cooking: Crispy Pork Belly Basil with Century Egg ---\n\n");
+    
+    // 1. การเตรียมวัตถุดิบ
+    prepare_ingredients();
+    
+    // 2. การเตรียมส่วนประกอบพิเศษ (ทอดหมูกรอบ, ไข่เยี่ยวม้า, กระเพรากรอบ)
+    special_prep();
+    
+    // 3. การผัดปรุงรสและการจัดจาน
+    cooking_process();
+    
+    printf("\n--- End Cooking: Ready to Serve! ---\n");
+    return 0;
+}
+
+// ----------------------------------------------
+// 1. การเตรียมวัตถุดิบ (Preparation)
+// ----------------------------------------------
+void prepare_ingredients() {
+    printf("SECTION 1: Preparation\n");
+    printf("-> 1.1 Preparing all ingredients (Crispy Pork, Century Egg, Basil, Rice, Seasoning).\n");
+    printf("-> 1.2 Preparing kitchen equipment (Wok, Spatula, Knife).\n");
+    printf("-> 1.3 Setting aside cooked rice on the plate.\n");
+    printf("--------------------------------------------------\n");
+}
+
+// ----------------------------------------------
+// 2. การเตรียมส่วนประกอบพิเศษ (Special Prep)
+// ----------------------------------------------
+void special_prep() {
+    printf("SECTION 2: Special Preparation (Frying)\n");
+    
+    // การเตรียมหมูกรอบ (สมมติว่าหมูกรอบเตรียมไว้แล้ว แค่หั่น)
+    printf("-> 2.1 Slicing the pre-made crispy pork belly into bite-sized pieces.\n");
+    
+    // การทอดไข่เยี่ยวม้า
+    printf("-> 2.2 Heating oil for deep frying.\n");
+    printf("-> 2.3 Slicing century egg and frying it until the outside is crispy. Resting to drain oil.\n");
+    
+    // การทอดกระเพรากรอบ
+    printf("-> 2.4 Increasing oil heat to high.\n");
+    printf("-> 2.5 Quickly deep frying the basil leaves until crispy (Crispy Basil).\n");
+    printf("-> 2.6 Resting the crispy basil on oil-absorbing paper.\n");
+    printf("--------------------------------------------------\n");
+}
+
+// ----------------------------------------------
+// 3. การผัดปรุงรสและการจัดจาน (Cooking and Serving)
+// ----------------------------------------------
+void cooking_process() {
+    printf("SECTION 3: Cooking and Plating\n");
+    
+    // การผัดปรุงรส
+    printf("-> 3.1 Heating wok with a little oil.\n");
+    printf("-> 3.2 Stir-frying chili and garlic paste until fragrant.\n");
+    printf("-> 3.3 Adding sliced crispy pork and fried century egg to the wok.\n");
+    printf("-> 3.4 Seasoning with fish sauce, sugar, dark soy sauce, and oyster sauce.\n");
+    printf("-> 3.5 Stirring well to combine.\n");
+    printf("-> 3.6 Turning off the heat.\n");
+    printf("-> 3.7 Quickly mixing in fresh basil leaves (optional, but for aroma).\n");
+    
+    // การจัดจาน
+    printf("-> 3.8 Spooning the Pad Krapao mixture onto the rice.\n");
+    printf("-> 3.9 Garnishing with the crispy basil leaves.\n");
+}
