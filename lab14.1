@@ -1,0 +1,76 @@
+#include <stdio.h>
+#include <string.h>
+
+#define MAX_SIZE 100 
+#define INPUT_BUFFER_SIZE 1024 // ขนาดบัฟเฟอร์สำหรับเก็บข้อความที่ป้อน
+
+int main() {
+    int arr[MAX_SIZE];
+    int n = 0;
+    char buffer[INPUT_BUFFER_SIZE]; // บัฟเฟอร์สำหรับรับอินพุตทั้งบรรทัด
+    int num;
+    int i;
+    int min_val, max_val;
+    char *ptr = buffer; // พอยน์เตอร์สำหรับใช้ในการอ่านค่าจากบัฟเฟอร์
+
+    // 1. รับค่าตัวเลขเข้าอาร์เรย์ในรูปแบบข้อความ
+    printf("Enter value: ");
+    
+    // รับอินพุตทั้งบรรทัดจากผู้ใช้
+    if (fgets(buffer, INPUT_BUFFER_SIZE, stdin) == NULL) {
+        printf("\nError reading input.\n");
+        return 1;
+    }
+
+    // 2. แยกตัวเลขออกจากข้อความที่อ่านมา
+    // sscanf จะอ่านตัวเลขจาก string (buffer) แทนที่จะอ่านจาก input stream โดยตรง
+    // %n จะเก็บจำนวนอักขระที่อ่านไปแล้วในตัวแปร offset
+    int offset;
+    while (n < MAX_SIZE && sscanf(ptr, "%d%n", &num, &offset) == 1) {
+        arr[n] = num;
+        n++;
+        ptr += offset; // เลื่อนพอยน์เตอร์ไปยังตำแหน่งถัดไปหลังจากอ่านตัวเลขล่าสุด
+    }
+
+    // 3. ตรวจสอบว่ามีการรับค่าเข้ามาหรือไม่
+    if (n == 0) {
+        printf("\nNo elements entered or invalid input format.\n");
+        return 0;
+    }
+
+    // 4. ค้นหาค่าต่ำสุด (Min) และสูงสุด (Max) (ขั้นตอนเดิม)
+    min_val = arr[0];
+    max_val = arr[0];
+
+    for (i = 1; i < n; i++) {
+        if (arr[i] < min_val) {
+            min_val = arr[i]; 
+        }
+        if (arr[i] > max_val) {
+            max_val = arr[i]; 
+        }
+    }
+
+    // 5. แสดงผลลัพธ์ (ขั้นตอนเดิม)
+    printf("\nOutput\n");
+    
+    // แสดง Index
+    printf("Index: ");
+    for (i = 0; i < n; i++) {
+        printf("%d ", i);
+    }
+    printf("\n");
+
+    // แสดง Array
+    printf("Array: ");
+    for (i = 0; i < n; i++) {
+        printf("%d ", arr[i]);
+    }
+    printf("\n");
+
+    // แสดงค่า Min และ Max
+    printf("\nMin : %d\n", min_val);
+    printf("Max : %d\n", max_val);
+
+    return 0;
+}
