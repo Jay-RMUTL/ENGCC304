@@ -1,0 +1,113 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+// กำหนดคะแนนเริ่มต้นและคะแนนที่ถูกหัก
+#define START_SCORE 100
+#define DEDUCTION 10
+
+// ฟังก์ชันหลักสำหรับเล่นเกมทายตัวเลข
+void playGame() {
+    int secretNumber;
+    int guess = 0;
+    int score = START_SCORE;
+    int lowerBound = 1;  // ขีดจำกัดล่าง
+    int upperBound = 100; // ขีดจำกัดบน
+    
+    // สร้างตัวเลขสุ่ม (1-100)
+    // การเรียกใช้ srand(time(NULL)) อยู่ใน main() แล้ว
+    secretNumber = rand() % 100 + 1;
+
+    // แสดงคะแนนเริ่มต้น
+    printf("(Score=%d)\n", score);
+
+    // ลูปหลักของเกม
+    while (1) {
+        printf("\nGuess the winning number (%d-%d) : \n", lowerBound, upperBound);
+
+        // รับค่าจากผู้เล่น
+        if (scanf("%d", &guess) != 1) {
+            // จัดการเมื่อผู้ใช้ป้อนข้อมูลที่ไม่ใช่ตัวเลข
+            printf("⚠️ Invalid input. Please enter a number.\n");
+            // ล้าง input buffer (สำคัญเพื่อป้องกัน Infinite Loop)
+            while (getchar() != '\n');
+            continue;
+        }
+
+        // ตรวจสอบการทายถูก
+        if (guess == secretNumber) {
+            printf("\nThat is correct! The winning number is %d.\n", secretNumber);
+            printf("\nScore this game: %d\n", score);
+            break; // จบเกม
+        } 
+        // ตรวจสอบการทายนอกช่วง 1-100
+        else if (guess < 1 || guess > 100) {
+            printf("Sorry, your guess is OUT OF BOUNDS (1-100).\n");
+        } 
+        // ทายผิด: หักคะแนนและให้คำใบ้
+        else {
+            // หักคะแนน
+            score -= DEDUCTION;
+
+            // ปรับคะแนนให้ไม่ติดลบ (ถ้าผู้เล่นได้ 0 คะแนน)
+            if (score < 0) {
+                score = 0;
+            }
+
+            // ให้คำใบ้และปรับช่วงตัวเลข
+            if (guess < secretNumber) {
+                // คำใบ้ "HIGHER" และปรับขีดจำกัดล่าง
+                printf("\nSorry, the winning number is HIGHER than %d. (Score=%d)\n", guess, score);
+                if (guess >= lowerBound) {
+                    lowerBound = guess + 1;
+                }
+            } else { // guess > secretNumber
+                // คำใบ้ "LOWER" และปรับขีดจำกัดบน
+                printf("\nSorry, the winning number is LOWER than %d. (Score=%d)\n", guess, score);
+                if (guess <= upperBound) {
+                    upperBound = guess - 1;
+                }
+            }
+
+            // ถ้าคะแนนหมด (0) ให้จบเกม
+            if (score <= 0) {
+                printf("\nScore this game: %d\n", score);
+                printf("\nYou ran out of points! The winning number was %d.\n", secretNumber);
+                break;
+            }
+        }
+    }
+}
+
+// ฟังก์ชัน main
+int main() {
+    int choice;
+
+    // ต้องเรียกใช้ srand(time(NULL)) เพียงครั้งเดียวที่จุดเริ่มต้นของโปรแกรม
+    srand((unsigned int)time(NULL));
+
+    // ลูปสำหรับควบคุมการเล่นซ้ำ
+    do {
+        printf("\nDo you want to play game (1=play,-1=exit) : \n");
+
+        // รับตัวเลือกจากผู้เล่น
+        if (scanf("%d", &choice) != 1) {
+            printf("\n\n*** Please enter only 1 or -1. ***\n");
+            // ล้าง input buffer
+            while (getchar() != '\n');
+            choice = 0; 
+            continue;
+        }
+
+        if (choice == 1) {
+            playGame();
+        } else if (choice == -1) {
+            printf("\nSee you again.\n");
+        } else {
+            printf("\n\n*** Please enter only 1 or -1. ***\n");
+        }
+
+    } while (choice != -1); 
+
+    return 0;
+}
