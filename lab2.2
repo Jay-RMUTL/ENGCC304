@@ -1,0 +1,346 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+// ---------------------------
+// 1. โครงสร้างข้อมูล (Global Variables)
+// (ส่วนนี้ยังคงเดิม)
+// ---------------------------
+
+struct Item {
+    char name[30];
+    int price;
+    int stock;
+};
+
+struct Cash {
+    int coin1;
+    int coin2;
+    int coin5;
+    int coin10;
+    int note20;
+    int note50;
+    int note100;
+};
+
+struct Item inventory[7] = {
+    {"โค้ก", 10, 5},
+    {"น้ำเขียว", 12, 5},
+    {"อเมริกาโน่", 30, 3},
+    {"ลาเต้หวานเจี๊ยบ", 35, 3},
+    {"เมล็ดทานตะวัน", 13, 10},
+    {"ถั่วแปบ", 20, 4},
+    {"จิ้นส้มหมก", 15, 6}
+};
+
+struct Cash cash_register = {10, 5, 5, 5, 2, 1, 0}; 
+
+// ---------------------------
+// 2. ฟังก์ชันช่วย
+// ---------------------------
+
+int calculate_total_cash() {
+    return (cash_register.coin1 * 1) + (cash_register.coin2 * 2) + 
+           (cash_register.coin5 * 5) + (cash_register.coin10 * 10) +
+           (cash_register.note20 * 20) + (cash_register.note50 * 50) +
+           (cash_register.note100 * 100);
+}
+
+void clear_input_buffer() {
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF);
+}
+
+void display_menu() {
+    printf("\n*** ยินดีต้อนรับสู่ ตะพาบลอย ***\n");
+    printf("1. ซื้อสินค้า (โหมดลูกค้า)\n");
+    printf("2. เข้าสู่โหมดผู้ดูแล (Admin)\n");
+    printf("3. ปิดระบบ\n");
+    printf("เลือก: ");
+}
+
+// ---------------------------
+// 3.1 โหมดลูกค้า (ปรับปรุงการรับ Input หลายรายการ)
+// ---------------------------
+
+void customer_mode() {
+    int input_item, input_amount;
+    int total_cost = 0;
+    int input_money = 0;
+    int num_items = sizeof(inventory) / sizeof(inventory[0]);
+    int cart[num_items]; 
+    memset(cart, 0, sizeof(cart)); 
+    int continue_selecting = 1; 
+
+    printf("\n--- โหมดลูกค้า: เริ่มการสั่งซื้อ ---\n");
+    
+    // วนลูปให้ลูกค้าเลือกสินค้าจนกว่าจะเลือก 'สรุปและชำระเงิน' หรือ 'ยกเลิก'
+    while (continue_selecting) {
+        printf("\nรายการสินค้า:\n");
+        for (int i = 0; i < num_items; i++) {
+            printf("%d. %-15s: %2d บาท (คงเหลือ: %d) (ในตะกร้า: %d)\n", 
+                   i + 1, inventory[i].name, inventory[i].price, inventory[i].stock, cart[i]);
+        }
+        printf("%d. สรุปและชำระเงิน\n", num_items + 1);
+        printf("0. ยกเลิกการสั่งซื้อ\n");
+        printf("ยอดรวมปัจจุบัน: %d บาท\n", total_cost);
+
+        printf("ป้อน **(รหัสสินค้า จำนวนชิ้น)** เช่น '1 2' หรือป้อน **(รหัสเมนู)**: ");
+        
+        // ลองอ่านรหัสสินค้า (หรือรหัสเมนู)
+        if (scanf("%d", &input_item) != 1) {
+            printf("--- [!] กรุณาป้อนตัวเลขที่ถูกต้อง ---\n");
+            clear_input_buffer();
+            continue;
+        }
+
+        if (input_item >= 1 && input_item <= num_items) {
+            // ผู้ใช้ป้อนรหัสสินค้า: คาดหวังจำนวนชิ้นตามมา
+            if (scanf("%d", &input_amount) != 1 || input_amount <= 0) {
+                printf("--- [!] กรุณาป้อนจำนวนชิ้นที่ถูกต้อง (> 0) ---\n");
+                clear_input_buffer();
+                continue;
+            }
+            clear_input_buffer(); // ล้าง buffer ที่เหลือ
+
+            int item_index = input_item - 1;
+            
+            if (input_amount > inventory[item_index].stock) {
+                printf("--- [!] สินค้า %s มีไม่พอในสต็อก! มีเพียง %d ชิ้น ---\n", 
+                       inventory[item_index].name, inventory[item_index].stock);
+            } else {
+                // บันทึกและจองสินค้า
+                cart[item_index] += input_amount;
+                total_cost += inventory[item_index].price * input_amount;
+                inventory[item_index].stock -= input_amount; // ลดสต็อกทันทีที่เลือก/จอง
+                printf("=> เพิ่ม %s จำนวน %d ชิ้น ลงในตะกร้า | ยอดรวม: %d บาท\n", 
+                       inventory[item_index].name, input_amount, total_cost);
+            }
+
+        } else if (input_item == num_items + 1) {
+            // ผู้ใช้ป้อนรหัส "สรุปและชำระเงิน"
+            continue_selecting = 0; 
+            clear_input_buffer(); 
+        } else if (input_item == 0) {
+            // ผู้ใช้ป้อนรหัส "ยกเลิก"
+            // คืนสต็อกที่จองไว้
+            for (int i = 0; i < num_items; i++) {
+                inventory[i].stock += cart[i];
+            }
+            printf("--- ยกเลิกการสั่งซื้อ คืนสต็อกที่จองไว้ ---\n");
+            clear_input_buffer();
+            return;
+        } else {
+             printf("--- [!] ตัวเลือกไม่ถูกต้อง ---\n");
+             clear_input_buffer();
+        }
+    } 
+    
+    // ------------------------------------
+    // เริ่มขั้นตอนการชำระเงินและทอนเงิน (เหมือนเดิม)
+    // ------------------------------------
+
+    if (total_cost == 0) {
+        printf("--- [!] ไม่มีการเลือกสินค้า กรุณาเริ่มใหม่ ---\n");
+        return;
+    }
+
+    printf("\n*** สรุปยอดชำระ ***\n");
+    printf("ยอดรวม: **%d บาท**\n", total_cost);
+
+    // 2. การรับเงิน
+    while (input_money < total_cost) {
+        int cash_in;
+        printf("เงินที่ใส่ไปแล้ว: %d บาท\n", input_money);
+        printf("ยอดที่ต้องจ่ายเพิ่ม: %d บาท\n", total_cost - input_money);
+        printf("ใส่เงิน (1, 2, 5, 10, 20, 50, 100 บาท) หรือ 0 เพื่อยกเลิก: ");
+        if (scanf("%d", &cash_in) != 1) {
+            printf("--- [!] กรุณาป้อนตัวเลขที่ถูกต้อง ---\n");
+            clear_input_buffer();
+            continue;
+        }
+        clear_input_buffer();
+
+        if (cash_in == 0) {
+            // คืนเงินและคืนสต็อกหากยกเลิก
+            for (int i = 0; i < num_items; i++) {
+                inventory[i].stock += cart[i];
+            }
+            printf("--- ยกเลิกการชำระเงิน คืนเงินที่ใส่ไป %d บาทและคืนสต็อก ---\n", input_money);
+            return;
+        }
+        
+        // รับเงินและบันทึกเข้าตู้ 
+        switch (cash_in) {
+            case 1: cash_register.coin1++; input_money += cash_in; break;
+            case 2: cash_register.coin2++; input_money += cash_in; break;
+            case 5: cash_register.coin5++; input_money += cash_in; break;
+            case 10: cash_register.coin10++; input_money += cash_in; break;
+            case 20: cash_register.note20++; input_money += cash_in; break;
+            case 50: cash_register.note50++; input_money += cash_in; break;
+            case 100: cash_register.note100++; input_money += cash_in; break;
+            default: printf("--- [!] รับเฉพาะเหรียญ/ธนบัตรตามที่กำหนด ---\n"); break;
+        }
+    }
+
+    // 3. การจ่ายสินค้าและเงินทอน
+    int change = input_money - total_cost;
+    printf("\nยอดเงินที่รับ: %d บาท\n", input_money);
+    printf("เงินทอนที่ต้องได้รับ: **%d บาท**\n", change);
+
+    int remaining_change = change;
+    int denom[7] = {100, 50, 20, 10, 5, 2, 1};
+    int *reg_ptr[7] = {
+        &cash_register.note100, &cash_register.note50, &cash_register.note20, 
+        &cash_register.coin10, &cash_register.coin5, &cash_register.coin2, &cash_register.coin1
+    };
+    
+    // จำลองการทอนเงิน (greedy algorithm)
+    for (int i = 0; i < 7; i++) {
+        int num_to_pay = remaining_change / denom[i];
+        int actual_pay = (num_to_pay < *reg_ptr[i]) ? num_to_pay : *reg_ptr[i];
+        
+        if (actual_pay > 0) {
+            remaining_change -= actual_pay * denom[i];
+            *reg_ptr[i] -= actual_pay; 
+        }
+    }
+    
+    // ตรวจสอบว่าทอนครบหรือไม่
+    if (remaining_change > 0) {
+        printf("--- [!] ERROR: เงินทอนไม่พอ! ขาด %d บาท ---\n", remaining_change);
+        // คืนสต็อกและคืนเงินที่รับมาทั้งหมด (ในทางปฏิบัติ)
+        for (int i = 0; i < num_items; i++) {
+            inventory[i].stock += cart[i];
+        }
+        printf("--- ทำการคืนยอดเงินทั้งหมด %d บาท และคืนสต็อกที่จองไว้ ---\n", input_money);
+    } else {
+        // 4. การทำรายการเสร็จสิ้น
+        printf("\n*** การชำระเงินสำเร็จ ***\n");
+        printf("จ่ายสินค้าตามรายการ:\n");
+        for (int i = 0; i < num_items; i++) {
+            if (cart[i] > 0) {
+                printf("- %s จำนวน %d ชิ้น\n", inventory[i].name, cart[i]);
+            }
+        }
+        printf("เงินทอนที่ได้รับ: **%d บาท**\n", change);
+        printf("*** ขอบคุณที่ใช้บริการ ตะพาบลอย! ***\n");
+    }
+}
+
+// ---------------------------
+// 3.2 โหมดผู้ดูแล และ 4. ฟังก์ชัน Main
+// (ส่วนนี้ยังคงเดิม)
+// ---------------------------
+
+void admin_mode() {
+    char password[10];
+    int admin_choice;
+    const char *ADMIN_PASS = "4028"; 
+
+    printf("\n--- โหมดผู้ดูแล ---\n");
+    printf("ป้อนรหัสผ่าน: ");
+    scanf("%s", password);
+    clear_input_buffer();
+
+    if (strcmp(password, ADMIN_PASS) != 0) {
+        printf("--- [!] รหัสผ่านไม่ถูกต้อง! ---\n");
+        return;
+    }
+
+    do {
+        printf("\n*** ระบบจัดการ ตะพาบลอย ***\n");
+        printf("1. ตรวจสอบ/เติม Stock สินค้า\n");
+        printf("2. ตรวจสอบยอดเงินคงเหลือในตู้\n");
+        printf("3. ออกจากระบบผู้ดูแล\n");
+        printf("เลือก: ");
+        if (scanf("%d", &admin_choice) != 1) {
+            printf("--- [!] กรุณาป้อนตัวเลขที่ถูกต้อง ---\n");
+            clear_input_buffer();
+            continue;
+        }
+        clear_input_buffer();
+
+        switch (admin_choice) {
+            case 1: 
+            {
+                int num_items = sizeof(inventory) / sizeof(inventory[0]);
+                int item_choice, amount;
+
+                printf("\n--- Stock ปัจจุบัน ---\n");
+                for (int i = 0; i < num_items; i++) {
+                    printf("%d. %-15s: %d ชิ้น\n", i + 1, inventory[i].name, inventory[i].stock);
+                }
+                
+                printf("เลือกสินค้าที่จะเติม (1-%d) หรือ 0 เพื่อกลับ: ", num_items);
+                scanf("%d", &item_choice);
+                clear_input_buffer();
+                
+                if (item_choice >= 1 && item_choice <= num_items) {
+                    printf("ป้อนจำนวนที่ต้องการเติม %s: ", inventory[item_choice - 1].name);
+                    scanf("%d", &amount);
+                    clear_input_buffer();
+                    if (amount > 0) {
+                        inventory[item_choice - 1].stock += amount;
+                        printf("=> เติม %s %d ชิ้น สำเร็จ | Stock ใหม่: %d\n", 
+                               inventory[item_choice - 1].name, amount, inventory[item_choice - 1].stock);
+                    }
+                }
+                break;
+            }
+            case 2: 
+            {
+                printf("\n--- ยอดเงินคงเหลือในตู้ ---\n");
+                printf("ยอดรวมทั้งหมด: **%d บาท**\n", calculate_total_cash());
+                printf("เหรียญ:\n");
+                printf("- 1 บาท: %d เหรียญ\n", cash_register.coin1);
+                printf("- 2 บาท: %d เหรียญ\n", cash_register.coin2);
+                printf("- 5 บาท: %d เหรียญ\n", cash_register.coin5);
+                printf("- 10 บาท: %d เหรียญ\n", cash_register.coin10);
+                printf("ธนบัตร:\n");
+                printf("- 20 บาท: %d ใบ\n", cash_register.note20);
+                printf("- 50 บาท: %d ใบ\n", cash_register.note50);
+                printf("- 100 บาท: %d ใบ\n", cash_register.note100);
+                break;
+            }
+            case 3:
+                printf("--- ออกจากระบบผู้ดูแล ---\n");
+                break;
+            default:
+                printf("--- [!] กรุณาเลือกตัวเลือกที่ถูกต้อง (1-3) ---\n");
+        }
+    } while (admin_choice != 3);
+}
+
+int main() {
+    int main_choice;
+
+    printf("--- ระบบเครื่องขายน้ำอัตโนมัติ 'ตะพาบลอย' ---\n");
+    
+    do {
+        display_menu();
+        if (scanf("%d", &main_choice) != 1) {
+            printf("--- [!] กรุณาป้อนตัวเลขที่ถูกต้อง ---\n");
+            clear_input_buffer();
+            main_choice = -1;
+            continue;
+        }
+        clear_input_buffer();
+
+        switch (main_choice) {
+            case 1:
+                customer_mode();
+                break;
+            case 2:
+                admin_mode();
+                break;
+            case 3:
+                printf("\n*** ปิดระบบ ตะพาบลอย ***\n");
+                break;
+            default:
+                printf("--- [!] ตัวเลือกไม่ถูกต้อง กรุณาลองใหม่ ---\n");
+        }
+    } while (main_choice != 3);
+
+    return 0;
+}
