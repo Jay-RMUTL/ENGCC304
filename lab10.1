@@ -1,0 +1,43 @@
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h> // สำหรับฟังก์ชัน toupper()
+
+#define MAX_SIZE 100
+
+// ฟังก์ชันสำหรับตรวจสอบ Palindrome โดยไม่คำนึงถึงขนาดตัวอักษร
+int is_palindrome_case_insensitive(const char *str) {
+    int left = 0;
+    int right = strlen(str) - 1;
+
+    // วนลูปเปรียบเทียบจากหัวและท้ายเข้ามาตรงกลาง
+    while (left < right) {
+        // แปลงตัวอักษรทั้งสองด้านให้เป็นตัวพิมพ์ใหญ่เพื่อเปรียบเทียบ
+        if (toupper(str[left]) != toupper(str[right])) {
+            return 0; // ไม่เป็น Palindrome
+        }
+        left++;
+        right--;
+    }
+
+    return 1; // เป็น Palindrome
+}
+
+int main() {
+    char word[MAX_SIZE];
+
+    printf("Enter word: ");
+    // ใช้ scanf เพื่ออ่านคำเดียว (ไม่รวมช่องว่าง)
+    if (scanf("%s", word) != 1) {
+        // จัดการกรณีที่ป้อนข้อมูลผิดพลาด (ถ้าจำเป็น)
+        return 1;
+    }
+
+    // ตรวจสอบและแสดงผลลัพธ์
+    if (is_palindrome_case_insensitive(word)) {
+        printf("Pass.\n");
+    } else {
+        printf("Not Pass.\n");
+    }
+
+    return 0;
+}
