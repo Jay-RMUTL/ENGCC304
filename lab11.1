@@ -1,0 +1,49 @@
+#include <stdio.h>
+#include <math.h>
+
+// ฟังก์ชันสำหรับคำนวณจำนวนหลักของตัวเลข
+int count_digits(int n) {
+    if (n == 0) {
+        return 1;
+    }
+    int count = 0;
+    while (n != 0) {
+        n /= 10;
+        count++;
+    }
+    return count;
+}
+
+int main() {
+    int num, original_num, remainder, n, sum = 0;
+
+    // 1. รับค่าตัวเลขจากผู้ใช้
+    printf("Enter Number:\n");
+    if (scanf("%d", &num) != 1) {
+        // ตรวจสอบความผิดพลาดในการป้อนค่า
+        printf("Invalid input.\n");
+        return 1;
+    }
+
+    // 2. เก็บค่าตัวเลขต้นฉบับไว้ และคำนวณจำนวนหลัก (n)
+    original_num = num;
+    n = count_digits(num);
+
+    // 3. คำนวณผลรวมของแต่ละหลักยกกำลัง n
+    int temp_num = num;
+    while (temp_num != 0) {
+        remainder = temp_num % 10;
+        // ใช้ pow() ในการยกกำลัง ต้อง link กับไลบรารี math (gcc -lm)
+        sum += round(pow(remainder, n)); 
+        temp_num /= 10;
+    }
+    
+    // 4. ตรวจสอบเงื่อนไขและแสดงผลลัพธ์
+    if (sum == original_num) {
+        printf("Pass.\n");
+    } else {
+        printf("Not Pass.\n");
+    }
+
+    return 0;
+}
